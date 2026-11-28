@@ -2,7 +2,6 @@
 # Install only this file:  bash install.sh essential
 #
 # One package per line (the text after # is a comment).
-# Source: ../../tools_to_install.md
 
 ## Basic
 git
