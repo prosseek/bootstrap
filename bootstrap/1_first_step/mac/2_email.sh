@@ -15,8 +15,7 @@
 # Step numbers are the same as in Part 2 of readme.md.
 set -u
 # Shared helpers (log, run_step, manual, finish ...) live in bootstrap/_common/lib.sh.
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$DIR/../../_common/lib.sh"
+source "$HOME/github/prosseek/bootstrap/bootstrap/_common/lib.sh"
 require_mac_user
 
 # ---------------------------------------------------------------------------

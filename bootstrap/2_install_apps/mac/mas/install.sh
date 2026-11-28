@@ -21,7 +21,7 @@
 
 set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$DIR/../../../_common/lib.sh"   # shared helpers, see ../brew/install.sh
+source "$HOME/github/prosseek/bootstrap/bootstrap/_common/lib.sh"   # shared helpers, see ../brew/install.sh
 require_mac_user
 
 # is_installed ID: is the App Store app with this id installed?

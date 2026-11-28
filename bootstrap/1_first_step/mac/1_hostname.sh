@@ -15,7 +15,7 @@
 # Safe to re-run. Step numbers are the same as in Part 1 of readme.md.
 set -u
 # Shared helpers (log, warn, run_step, check, finish ...) live in bootstrap/_common/lib.sh.
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../_common/lib.sh"
+source "$HOME/github/prosseek/bootstrap/bootstrap/_common/lib.sh"
 require_mac_user
 
 # ---------------------------------------------------------------------------

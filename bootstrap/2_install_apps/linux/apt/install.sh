@@ -16,7 +16,7 @@
 
 set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$DIR/../../../_common/lib.sh"   # log, warn, run_step, run_categories_ext, finish
+source "$HOME/github/prosseek/bootstrap/bootstrap/_common/lib.sh"   # log, warn, run_step, run_categories_ext, finish
 
 command -v apt-get > /dev/null || { echo "apt-get not found: this is not a Debian/Ubuntu machine." >&2; exit 1; }
 [ "$(id -u)" -ne 0 ] || { echo "Do not run as root. Run as yourself (sudo is used when needed)." >&2; exit 1; }

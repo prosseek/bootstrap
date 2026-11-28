@@ -27,7 +27,7 @@ set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Shared helpers: require_mac_user, load_brew, log, warn, run_categories, finish ...
-source "$DIR/../../../_common/lib.sh"
+source "$HOME/github/prosseek/bootstrap/bootstrap/_common/lib.sh"
 require_mac_user
 
 # cask_app_exists LINE: for a line like  cask "obsidian",  is its app already in /Applications?
