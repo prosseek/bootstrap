@@ -1,12 +1,12 @@
-# curl 설치 (Linux)
+# prereq (Linux): setup 전에 필요한 도구와 설정
 
-apt로 설치할 수 없는 도구를 설치하고, 로그인 셸을 zsh로 바꿉니다. `setup`(dotfiles)과 `setup_linux`를 실행하려면
-이 도구들이 먼저 있어야 합니다.
+apt로 설치할 수 없는 도구(uv, Oh My Zsh)를 설치하고, 로그인 셸을 zsh로 바꿉니다.
+`setup`(dotfiles)과 `setup_linux`를 실행하려면 이 도구들이 먼저 있어야 해서 이름을 `prereq`(prerequisites)로 지었습니다.
 
 ## 순서
 
 ```
-1_first_step  →  2_install_apps/linux/apt  →  2_install_apps/linux/curl  →  setup  →  setup_linux
+1_first_step  →  2_install_apps/linux/apt  →  2_install_apps/linux/prereq  →  setup  →  setup_linux
 ```
 
 apt 단계에서 `zsh`, `git`, `curl`을 설치하므로, 이 단계는 반드시 apt 다음에 실행합니다.
@@ -21,7 +21,7 @@ bash chsh.sh       # 로그인 셸 변경만
 ```
 
 `chsh`는 설치가 아니라 설정이라서 `install.sh`와 분리했습니다. 한 줄로 apt부터 모두 실행하려면
-상위 폴더의 `../runall.sh`를 쓰세요 (apt → curl 순서).
+상위 폴더의 `../runall.sh`를 쓰세요 (apt → prereq 순서).
 
 ## 파일 구성
 

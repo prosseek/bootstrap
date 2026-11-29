@@ -91,5 +91,5 @@ Done: no failures
 
 ## apt로 설치하지 않는 것
 
-uv, Oh My Zsh, `chsh`, ssh 서비스 활성화, ufw, 노트북 전용 설정 등은
-`../tools_to_install.md`에 수동 항목으로 정리되어 있습니다.
+- uv, Oh My Zsh, 로그인 셸 변경(`chsh`)은 다음 단계인 `../prereq/`가 처리합니다. (`../runall.sh`가 apt → prereq 순서로 실행)
+- ssh 서비스 활성화, ufw, 노트북 전용 설정 등은 `../tools_to_install.md`에 수동 항목으로 정리되어 있습니다.
