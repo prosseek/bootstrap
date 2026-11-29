@@ -59,7 +59,7 @@ bash install.sh all      # essential과 dev 모두
 ## fd 이름 문제
 
 Debian/Ubuntu/Raspberry Pi OS에서는 `fd-find` 패키지가 `fd`가 아니라 **`fdfind`** 라는 이름으로 설치됩니다.
-(`fd`라는 이름은 다른 패키지가 이미 쓰고 있습니다.) Mac의 brew는 `fd`로 설치합니다.
+(`fd`라는 이름은 다른 패키지가 이미 쓰고 있습니다: 전통적인 유닉스 플로피 디스크 포맷 유틸리티`fdutils`의 `fd`) Mac의 brew는 `fd`로 설치합니다.
 
 그래서 `install.sh`의 `link_fd`가 모든 카테고리 설치가 끝난 뒤 링크를 만듭니다.
 
