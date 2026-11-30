@@ -3,7 +3,8 @@
 # bootstrap.sh - clone the private prosseek/setup repo on a brand-new machine.
 #
 # Usage:
-#   GH_TOKEN=ghp_xxxxxxxx bash bootstrap.sh
+#   bash bootstrap.sh                          # asks for the token (hidden input)
+#   GH_TOKEN=ghp_xxxxxxxx bash bootstrap.sh   # no question (headless machines)
 #
 # GH_TOKEN: prosseek's GitHub token with the "admin:public_key" scope.
 # It is only used to register this machine's SSH key on GitHub.
@@ -47,6 +48,17 @@ machine_name() {
 }
 
 require_token() {
+    [ -n "${GH_TOKEN:-}" ] && return
+    # No GH_TOKEN given: ask for it (hidden input). /dev/tty also works when this script
+    # is started as "bash <(curl ...)" or "curl ... | bash".
+    if [ -r /dev/tty ]; then
+        echo "A token is needed once, to register this machine's SSH key."
+        echo "  Create it (scope: admin:public_key): $TOKEN_URL"
+        printf 'Paste the token (input is hidden): ' > /dev/tty
+        read -rs GH_TOKEN < /dev/tty
+        printf '\n' > /dev/tty
+        export GH_TOKEN
+    fi
     [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is empty.
   1. Create a token (scope: admin:public_key): $TOKEN_URL
   2. Run: GH_TOKEN=ghp_xxxxxxxx bash $0"
