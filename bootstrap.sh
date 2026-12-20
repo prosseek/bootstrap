@@ -7,12 +7,14 @@
 #   GH_TOKEN=ghp_xxxxxxxx bash bootstrap.sh   # no question (headless machines)
 #
 # GH_TOKEN: prosseek's GitHub token with the "admin:public_key" scope.
-# It is only used to register this machine's SSH key on GitHub.
+# It is only used once, to register this machine's SSH key on GitHub.
+# Revoke it afterwards: https://github.com/settings/tokens
 #
 # Notes:
-#   - Meant for a brand-new machine, but safe to re-run: an existing key is
-#     reused, and GitHub keys with this machine's name or this exact public key
-#     are deleted and registered again.
+#   - Safe to re-run: an existing key is reused, and nothing is asked
+#     if GitHub already accepts the key.
+#   - Old keys on GitHub are never deleted by this script. If a machine was
+#     reformatted, remove its old key by hand: https://github.com/settings/keys
 #   - Do NOT delete ~/.ssh to retry. It would also remove authorized_keys (SSH
 #     login to a server), the other accounts' keys and ~/.ssh/config.
 #     To force a new key, remove only this one: rm ~/.ssh/id_ed25519_prosseek*
@@ -37,13 +39,16 @@ export GIT_SSH_COMMAND="$SSH_CMD"
 export GIT_CONFIG_GLOBAL=/dev/null
 export GIT_CONFIG_NOSYSTEM=1
 
+TOKEN_USED=0
+
 log() { echo "==> $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-# The key name on GitHub is derived from the hostname (unique per machine)
+# The key title on GitHub is the hostname. Several machines may share a name
+# (e.g. "raspberrypi"); that is fine, because this script never deletes keys.
 machine_name() {
     local n="${MACHINE_NAME:-$(uname -n | cut -d. -f1)}"
-    [ -n "$n" ] && [ "$n" != "localhost" ] || { echo "Set MACHINE_NAME=<name>" >&2; exit 1; }
+    [ -n "$n" ] && [ "$n" != "localhost" ] || die "Set MACHINE_NAME=<name>"
     echo "$n"
 }
 
@@ -61,23 +66,12 @@ require_token() {
     fi
     [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is empty.
   1. Create a token (scope: admin:public_key): $TOKEN_URL
-  2. Run: GH_TOKEN=ghp_xxxxxxxx bash $0"
-}
-
-github_api() {
-    curl -fsS \
-        -H "Authorization: Bearer $GH_TOKEN" \
-        -H "Accept: application/vnd.github+json" "$@"
+  2. Run: GH_TOKEN=ghp_xxxxxxxx bash bootstrap.sh"
 }
 
 can_access_repo() {
     command -v git > /dev/null || die "git is not installed."
     git ls-remote "$REPO_URL" > /dev/null 2> "${TMPDIR:-/tmp}/bootstrap_ls_remote.err"
-}
-
-show_access_error() {
-    echo "--- git ls-remote error ---" >&2
-    cat "${TMPDIR:-/tmp}/bootstrap_ls_remote.err" >&2 || true
 }
 
 ensure_key() {
@@ -91,31 +85,10 @@ ensure_key() {
     ssh-keygen -q -t ed25519 -N "" -C "$(machine_name)" -f "$KEY"
 }
 
-# Delete keys on GitHub that either have this machine's name (left over from
-# before a reformat) or contain this exact public key (registered under another title).
-# Otherwise GitHub rejects the registration with 422 "key is already in use".
-delete_old_keys() {
-    local name blob ids id
-    name="$(machine_name)"
-    blob="$(awk '{ print $2 }' "$KEY.pub")"
-    ids="$(github_api "$API?per_page=100" \
-        | awk -v t="$name" -v b="$blob" '
-            /"id":/ { id = $2; gsub(/[^0-9]/, "", id) }
-            $1 == "\"key\":" && index($0, b) { print id }
-            $1 == "\"title\":" && $2 == ("\"" t "\",") { print id }' \
-        | sort -u)" \
-        || die "GitHub API call failed. Check the token and its scope (admin:public_key)."
-    for id in $ids; do
-        log "Deleting old GitHub key #$id ($name)"
-        github_api -X DELETE "$API/$id" > /dev/null
-    done
-}
-
 register_key() {
-    local name
+    local name resp code
     name="$(machine_name)"
     log "Registering key on GitHub as '$name'"
-    local resp code
     resp="$(curl -sS -w '\n%{http_code}' -X POST "$API" \
         -H "Authorization: Bearer $GH_TOKEN" \
         -H "Accept: application/vnd.github+json" \
@@ -123,8 +96,9 @@ register_key() {
     code="${resp##*$'\n'}"
     if [ "$code" != "201" ]; then
         echo "${resp%$'\n'*}" >&2
-        die "Key registration failed (HTTP $code). If 'key is already in use': the key is on another GitHub account or is a repo deploy key. Remove it there, or delete $KEY* and run again to create a new key."
+        die "Key registration failed (HTTP $code). If 'key is already in use': the key is on another GitHub account or is a repo deploy key. Remove it there (https://github.com/settings/keys), or delete $KEY* and run again to create a new key."
     fi
+    TOKEN_USED=1
 }
 
 ensure_github_access() {
@@ -133,16 +107,15 @@ ensure_github_access() {
         return
     fi
     require_token
-    delete_old_keys
     register_key
     # A newly registered key can take a few seconds to become active on GitHub
     local i
-    for i in 1 2 3 4 5 6; do
-        can_access_repo && return
-        log "Waiting for GitHub to activate the key ($i/6)"
+    for i in 1 2 3; do
         sleep 3
+        can_access_repo && return
+        log "Waiting for GitHub to activate the key ($i/3)"
     done
-    show_access_error
+    cat "${TMPDIR:-/tmp}/bootstrap_ls_remote.err" >&2 || true
     die "Still cannot access $REPO_URL. Check: $SSH_CMD -T git@github.com"
 }
 
@@ -164,6 +137,9 @@ main() {
     ensure_github_access
     clone_setup
     log "Done: $TARGET"
+    if [ "$TOKEN_USED" = 1 ]; then
+        log "Revoke the token now: https://github.com/settings/tokens"
+    fi
 }
 
 main "$@"
